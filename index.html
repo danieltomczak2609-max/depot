@@ -2006,7 +2006,7 @@ async function snapDecrypt(f,key){
 
 /* ---------- Handy-Ansicht (nur lesen) ---------- */
 const SNAP=!/^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname);
-const BUILD="35448ba6aa70";
+const BUILD="de8cada4b1fe";
 // Ist die Seite älter als der Depotstand, einmal mit neuer Adresse laden (umgeht den Zwischenspeicher)
 function snapCheckBuild(obj){
   if(!obj||!obj.build||BUILD===obj.build||BUILD.indexOf("DEPOT_")>=0)return false;
@@ -2829,9 +2829,12 @@ function impParseTrCsv(rows){
   const map={BUY:"buy",SELL:"sell",DIVIDEND:"dividend",INTEREST_PAYMENT:"interest",TAX_REFUND:"taxrefund",TAX_OPTIMIZATION:"taxrefund"};
   const entries=rows.slice(1).map(r=>{
     const t=g(r,"type"), kind=map[t]||"cash";
-    const cash=f(g(r,"amount"))+f(g(r,"fee"))+f(g(r,"tax"));
-    return {date:g(r,"date"),typ:t,label:t,desc:[g(r,"name"),g(r,"description")].filter(Boolean).join(" · "),kind,isin:g(r,"symbol"),
-      qty:kind==="buy"||kind==="sell"?Math.abs(f(g(r,"shares"))):null,price:f(g(r,"price"))||null,fee:Math.abs(f(g(r,"fee"))),tax:Math.abs(f(g(r,"tax"))),gross:f(g(r,"amount")),amount:Math.round(cash*100)/100};
+    // Kauf/Verkauf noch nicht abgerechnet: Betrag fehlt im Export, aus Stück × Kurs berechnen
+    const pend=(kind==="buy"||kind==="sell")&&g(r,"amount")===""&&f(g(r,"shares"))&&f(g(r,"price"));
+    const grossV=pend?(kind==="buy"?-1:1)*Math.abs(f(g(r,"shares"))*f(g(r,"price"))):f(g(r,"amount"));
+    const cash=grossV+f(g(r,"fee"))+f(g(r,"tax"));
+    return {date:g(r,"date"),typ:t,label:t,desc:[g(r,"name"),g(r,"description"),pend?"noch nicht abgerechnet, Gebühr folgt":""].filter(Boolean).join(" · "),kind,isin:g(r,"symbol"),
+      qty:kind==="buy"||kind==="sell"?Math.abs(f(g(r,"shares"))):null,price:f(g(r,"price"))||null,fee:Math.abs(f(g(r,"fee"))),tax:Math.abs(f(g(r,"tax"))),gross:grossV,amount:Math.round(cash*100)/100};
   }).filter(e=>e.date);
   entries.sort((a,b)=>a.date<b.date?-1:1);
   const sum=Math.round(entries.reduce((s,e)=>s+e.amount,0)*100)/100;
