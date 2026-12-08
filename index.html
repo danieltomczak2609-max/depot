@@ -916,7 +916,9 @@ function analytics(series){
     prevIdx=series.idx[i]; flows[key]=(flows[key]||0)+series.flow[i];
   }
   months[prevKey].end=series.idx[n-1];
-  out.months={}; for(const [k,v] of Object.entries(months)) out.months[k]=v.end/v.start-1;
+  // Monate, bevor überhaupt eine Position im Depot war, nicht als 0 % zeigen
+  let firstMove=series.ret.findIndex(r=>Math.abs(r)>1e-12); const firstKey=firstMove<0?"9999":series.dates[firstMove].slice(0,7);
+  out.months={}; for(const [k,v] of Object.entries(months)) if(k>=firstKey) out.months[k]=v.end/v.start-1;
   out.flows=flows;
   const mv=Object.entries(out.months);
   if(mv.length){ out.best=mv.reduce((a,b)=>b[1]>a[1]?b:a); out.worst=mv.reduce((a,b)=>b[1]<a[1]?b:a); out.posMonths=mv.filter(m=>m[1]>0).length; out.nMonths=mv.length; }
@@ -1505,7 +1507,10 @@ function renderAnalysis(v){
   const attr=Object.values(M.pos).map(p=>({p,t:p.total})).concat(M.k.interest?[{p:{asset:{name:"Zinsen"},symbol:"Zinsen",qty:1},t:M.k.interest,interest:true}]:[]).concat(M.k.refund?[{p:{asset:{name:"Steuererstattung"},symbol:"Steuererstattung",qty:1},t:M.k.refund,interest:true}]:[]).filter(x=>Math.abs(x.t)>0.005).sort((a,b)=>b.t-a.t);
   const maxAt=Math.max(1,...attr.map(x=>Math.abs(x.t))), sumAt=attr.reduce((s,x)=>s+x.t,0);
   // Korrelationsmatrix
-  const cm=Q.withData||[], tick=p=>esc((p.asset.ticker||p.symbol).slice(0,8));
+  const cm=(Q.withData||[]).concat(Q.noData||[]), tick=p=>esc((p.asset.ticker||p.symbol).slice(0,8));
+  const noSet=new Set((Q.noData||[]).map(p=>p.symbol));
+  const thT=p=>noSet.has(p.symbol)?`<span style="color:var(--muted);font-style:italic" title="Kursverlauf zu kurz">${tick(p)}</span>`:tick(p);
+  const covV=(Q.withData||[]).reduce((s,p)=>s+p.value,0), allV=(Q.open||[]).reduce((s,p)=>s+p.value,0);
   const corrColor=c=>{ if(!isFinite(c))return "background:var(--surface-2);color:var(--muted)"; const a=Math.min(1,Math.abs(c)); return `background:color-mix(in srgb, var(${c>=0?"--loss":"--accent"}) ${Math.round(6+a*70)}%, var(--surface))`; };
   const maxRisk=Q.risk?Math.max(...Q.risk.map(r=>Math.max(r.w,Math.abs(r.rc||0)))):1;
   const weekly=Q.pw?Object.values(Q.pw):[];
@@ -1550,10 +1555,11 @@ function renderAnalysis(v){
         <div><div class="eyebrow">wirken wie unabhängige</div><div class="big-num" style="color:var(--accent)">${Q.nEff!=null?fmtNum(Q.nEff,1):"–"}</div></div>
         <div><div class="eyebrow">Ø Korrelation</div><div class="big-num">${Q.rhoAvg!=null?fmtNum(Q.rhoAvg,2):"–"}</div></div></div>
       ${svgDalio(cm.length,Q.rhoAvg)}
-      <p class="note">Je weniger die Positionen zusammenhängen, desto stärker sinkt das Schwankungsrisiko mit jeder weiteren Position. Dalio nennt 15 bis 20 unabhängige Ertragsströme als Ziel.${Q.noData&&Q.noData.length?` Ohne ausreichende Historie im Zeitraum: ${Q.noData.map(p=>esc(shortName(p))).join(", ")}.`:""}</p>
+      <p class="note">Je weniger die Positionen zusammenhängen, desto stärker sinkt das Schwankungsrisiko mit jeder weiteren Position. Dalio nennt 15 bis 20 unabhängige Ertragsströme als Ziel.${Q.noData&&Q.noData.length?` Ohne ausreichende Historie im Zeitraum: ${Q.noData.map(p=>esc(shortName(p))).join(", ").replace(/\.$/,"")}.`:""}</p>
     </div></section>
     <section class="card"><div class="card-h"><h2>Wie stark bewegen sich deine Positionen gemeinsam?</h2></div><div class="card-b">
-      ${cm.length>=2?`<div class="tbl-wrap"><table class="heat2"><tr><th></th>${cm.map(p=>`<th>${tick(p)}</th>`).join("")}</tr>${cm.map(a=>`<tr><th style="text-align:right">${tick(a)}</th>${cm.map(b=>{ if(a===b)return '<td style="background:var(--surface-2);color:var(--muted)">–</td>'; const c=Q.C[a.symbol+"|"+b.symbol]; return `<td style="${corrColor(c)}" title="${esc(shortName(a))} / ${esc(shortName(b))}">${isFinite(c)?fmtNum(c,2):"·"}</td>`; }).join("")}</tr>`).join("")}</table></div>`:'<p class="muted">Dafür braucht es mindestens zwei Positionen mit 20 Wochen Kurshistorie im Zeitraum.</p>'}
+      ${(Q.withData||[]).length>=2?`<div class="tbl-wrap"><table class="heat2"><tr><th></th>${cm.map(p=>`<th>${thT(p)}</th>`).join("")}</tr>${cm.map(a=>`<tr><th style="text-align:right">${thT(a)}</th>${cm.map(b=>{ if(a===b)return '<td style="background:var(--surface-2);color:var(--muted)">–</td>'; const c=Q.C[a.symbol+"|"+b.symbol]; return `<td style="${corrColor(c)}" title="${esc(shortName(a))} / ${esc(shortName(b))}${isFinite(c)?"":": zu wenig gemeinsamer Kursverlauf"}">${isFinite(c)?fmtNum(c,2):"·"}</td>`; }).join("")}</tr>`).join("")}</table></div>`:'<p class="muted">Dafür braucht es mindestens zwei Positionen mit 20 Wochen Kurshistorie im Zeitraum.</p>'}
+      ${noSet.size?`<p class="note" style="margin-top:10px"><b>Noch ohne Wert (·):</b> ${(Q.noData||[]).map(p=>esc(shortName(p))).join(", ").replace(/\.$/,"")}. Für eine Korrelation braucht es mindestens 20 Wochen Kursverlauf. Der Server lädt dafür 3 Jahre Verlauf nach, auch vor dem Kaufdatum, sobald die Kursquelle wieder Verläufe liefert.</p>`:""}
       <p class="note" style="margin-top:10px">Korrelation der Wochenrenditen. 0 = unabhängig, 1 = gleichlaufend, negativ = gegenläufig (blau). Rot markierte Paare liefern kaum zusätzliche Streuung.</p>
     </div></section>
   </div>
@@ -1562,6 +1568,7 @@ function renderAnalysis(v){
       ${Q.risk?Q.risk.slice().sort((a,b)=>(b.rc||0)-(a.rc||0)).map(r=>`<div class="riskrow"><span class="lbl">${esc(shortName(r.p))}</span>
         <span class="bars"><i style="width:${(r.w/maxRisk*100).toFixed(1)}%;background:var(--muted);opacity:.5"></i><i style="width:${(Math.max(0,r.rc||0)/maxRisk*100).toFixed(1)}%;background:var(--loss)"></i></span>
         <span class="vals mono">${nfP1.format(r.w)} → <b>${nfP1.format(r.rc||0)}</b><br><span class="muted">Vola ${nfP1.format(r.vol)}</span></span></div>`).join(""):'<p class="muted">Dafür braucht es mindestens zwei Positionen mit Kurshistorie.</p>'}
+      ${Q.risk&&noSet.size?`<p class="note" style="margin-top:8px">Berechnet für ${nfP1.format(allV?covV/allV:0)} des Depots. Ohne ausreichenden Kursverlauf und deshalb nicht enthalten: ${(Q.noData||[]).map(p=>esc(shortName(p))).join(", ").replace(/\.$/,"")}. Die Kapitalanteile beziehen sich nur auf die enthaltenen Positionen.</p>`:""}
       ${Q.pVol?`<div class="divider"></div><div class="statrow small"><div><div class="eyebrow">Depot-Volatilität heute</div><b class="mono">${nfP1.format(Q.pVol)}</b></div><div><div class="eyebrow">Streuungseffekt</div><b class="mono">${fmtNum(Q.divRatio,2)}×</b></div></div>`:""}
       <p class="note" style="margin-top:10px">Risikoanteil = wie viel jede Position zur Schwankung des ganzen Depots beiträgt, mit Gewicht, eigener Schwankung und Korrelation zu den anderen. Dalio verteilt das Risiko gleichmäßig, nicht das Geld. Streuungseffekt: um diesen Faktor schwankt das Depot weniger als seine Teile einzeln.</p>
     </div></section>
@@ -2006,7 +2013,7 @@ async function snapDecrypt(f,key){
 
 /* ---------- Handy-Ansicht (nur lesen) ---------- */
 const SNAP=!/^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname);
-const BUILD="de8cada4b1fe";
+const BUILD="c5c6470067c4";
 // Ist die Seite älter als der Depotstand, einmal mit neuer Adresse laden (umgeht den Zwischenspeicher)
 function snapCheckBuild(obj){
   if(!obj||!obj.build||BUILD===obj.build||BUILD.indexOf("DEPOT_")>=0)return false;
