@@ -692,6 +692,23 @@ tfoot td{font-weight:700;border-top:1px solid var(--line);border-bottom:0}
 @media (max-width:640px){.hide-sm{display:none}}
 @media (max-width:640px){#pos-table td,#pos-table th{padding:9px 3px}#pos-table th{font-size:10px;letter-spacing:.03em}#pos-table .asset .n{max-width:98px}#pos-table .asset .t{max-width:98px;overflow:hidden;text-overflow:ellipsis}.share2{grid-template-columns:30px auto;gap:3px 4px}.share2 .num{min-width:34px;font-size:11px}#pos-table{font-size:13px}}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
+
+/* Laptop-Charakterauswahl: ein Bühnenbild mit Live-Sprechblasen */
+.pano{position:relative;width:min(100%,calc((100dvh - 200px)*2.1974));aspect-ratio:1859/846;margin:0 auto;border-radius:22px;overflow:hidden;background:#05060a;container-type:inline-size;box-shadow:0 20px 60px rgba(0,0,0,.35)}
+.pano-img{position:absolute;inset:0;width:100%;height:100%;display:block;user-select:none}
+.pdim{position:absolute;top:0;bottom:0;background:rgba(3,4,8,.55);opacity:0;transition:opacity .35s;pointer-events:none;-webkit-mask-image:linear-gradient(90deg,transparent,#000 9%,#000 91%,transparent);mask-image:linear-gradient(90deg,transparent,#000 9%,#000 91%,transparent)}
+.pano.has-sel .pdim:not(.sel){opacity:1}.pano.has-sel .pdim.hov:not(.sel){opacity:.35}
+.pz{position:absolute;top:18%;bottom:0;background:none;border:0;padding:0;cursor:pointer;border-radius:12px}
+.pz:focus-visible{outline:2px solid #e9c46a;outline-offset:-6px}
+.pb{position:absolute;top:1.9%;transform:translateX(-50%);min-height:14.9%;box-sizing:border-box;padding:1.05cqw .9cqw .9cqw;background:#0c0e12;border:1px solid rgba(255,255,255,.28);border-radius:1.1cqw;color:#f2f2f2;text-align:center;display:flex;flex-direction:column;align-items:center;gap:.25cqw;cursor:pointer;transition:border-color .3s,box-shadow .3s,transform .3s}
+.pb::after{content:"";position:absolute;left:50%;bottom:-.55cqw;width:1cqw;height:1cqw;background:#0c0e12;border-right:1px solid rgba(255,255,255,.28);border-bottom:1px solid rgba(255,255,255,.28);transform:translateX(-50%) rotate(45deg)}
+.pb-n{font-size:.68cqw;letter-spacing:.18em;text-transform:uppercase;font-weight:700;color:#cfd3da}
+.pb-v{font-size:1.95cqw;line-height:1.05;font-weight:500}
+.pb-s{font-size:.8cqw;color:#b9bec7}.pb-s .pos{color:#3ecf7a}.pb-s .neg{color:#ff5a5a}
+.pb-m{display:flex;gap:.75cqw;white-space:nowrap;font-size:.66cqw;color:#aeb3bc;margin-top:.2cqw}.pb-m b{color:#fff;font-weight:600}
+.pb.sel{border-color:#e9c46a;box-shadow:0 0 1.6cqw rgba(233,196,106,.55)}.pb.sel::after{border-color:#e9c46a}
+.pb.hov:not(.sel){border-color:rgba(255,255,255,.6)}
+.pano.has-sel .pb:not(.sel)>*{opacity:.72}
 </style>
 </head>
 <body>
@@ -1748,6 +1765,8 @@ function renderPicker(){
   if(v.querySelector(".stage")&&v.dataset.sig===sig) return;
   v.dataset.sig=sig;
   const ORDER=["mama","daniel","family"];
+  // Laptop: ein durchgehendes Bühnenbild (Daten/Avatare/stage.*) mit Live-Sprechblasen darüber
+  if(S.avatars&&S.avatars.stage&&!matchMedia("(max-width:640px)").matches) return renderPano(v,ORDER,mk,dk,fam,fc,locked);
   const PETALS=`<span class="petals" aria-hidden="true"><i style="left:45.6%;--d:10.4s;--dl:-12.0s;--s:13px;--dx:1px;--r:279deg;--h:0"></i><i style="left:61.9%;--d:11.8s;--dl:-1.2s;--s:11px;--dx:-33px;--r:411deg;--h:0"></i><i style="left:92.8%;--d:10.9s;--dl:-8.0s;--s:10px;--dx:-39px;--r:239deg;--h:346"></i><i style="left:84.9%;--d:10.6s;--dl:-10.1s;--s:12px;--dx:7px;--r:386deg;--h:352"></i><i style="left:50.0%;--d:11.0s;--dl:-5.9s;--s:11px;--dx:40px;--r:446deg;--h:352"></i><i style="left:73.7%;--d:10.1s;--dl:-0.4s;--s:14px;--dx:-31px;--r:491deg;--h:0"></i><i style="left:10.1%;--d:7.1s;--dl:-8.9s;--s:11px;--dx:34px;--r:370deg;--h:0"></i><i style="left:42.6%;--d:10.4s;--dl:-2.6s;--s:14px;--dx:-13px;--r:-326deg;--h:0"></i><i style="left:73.7%;--d:7.7s;--dl:-3.2s;--s:10px;--dx:-35px;--r:-277deg;--h:346"></i><i style="left:45.2%;--d:8.1s;--dl:-9.5s;--s:10px;--dx:11px;--r:346deg;--h:346"></i><i style="left:4.0%;--d:12.2s;--dl:-12.7s;--s:14px;--dx:40px;--r:287deg;--h:0"></i><i style="left:95.6%;--d:10.6s;--dl:-7.5s;--s:9px;--dx:-28px;--r:-303deg;--h:352"></i><i style="left:80.4%;--d:9.3s;--dl:-1.0s;--s:11px;--dx:11px;--r:412deg;--h:352"></i><i style="left:61.2%;--d:7.8s;--dl:-7.6s;--s:16px;--dx:-29px;--r:-279deg;--h:346"></i></span>`;
   const FIGBOX={"daniel": {"t": 0.115, "b": 0.9382, "ar": 0.8236}, "mama": {"t": 0.062, "b": 0.9648, "ar": 0.7755}, "family": {"t": 0.0488, "b": 0.9376, "ar": 1.0327}};
   const fig=p=>{ const u=(S.avatars||{})[p]; const bx=FIGBOX[p];
@@ -1785,6 +1804,29 @@ function renderPicker(){
   stage.addEventListener("touchmove",e=>{ if(sx==null)return; const dx=e.touches[0].clientX-sx; drag=Math.max(-120,Math.min(120,dx/innerWidth*150)); if(Math.abs(dx)>8) stage.dataset.moved="1"; layout(); },{passive:true});
   stage.addEventListener("touchend",()=>{ if(sx==null)return; sx=null; stage.classList.remove("dragging"); const d=drag; drag=0; if(d<-25) step(1); else if(d>25) step(-1); else layout(); setTimeout(()=>stage.dataset.moved="",50); });
   if(!S.pickResize){ S.pickResize=true; addEventListener("resize",()=>{ if(!S.profile&&document.querySelector(".stage")){ const vv=document.getElementById("view"); vv.dataset.sig=""; renderPicker(); } }); }
+  layout();
+}
+function renderPano(v,ORDER,mk,dk,fam,fc,locked){
+  // Positionen der Figuren und Sprechblasen im Bild (Anteile an Breite/Höhe)
+  const Z={mama:{x0:.02,x1:.29,bx:.204,bw:.176}, daniel:{x0:.29,x1:.70,bx:.5,bw:.196}, family:{x0:.70,x1:.98,bx:.796,bw:.176}};
+  const pl=k=>`<span class="${cls(k.profit)}">${eur(k.profit,true)}</span> · <span class="${cls(k.twr)}">${pct(k.twr)}</span>`;
+  const mini=(a,c)=>`<span class="pb-m"><span>Assets <b class="num">${eur0(a)}</b></span><span>Liquide <b class="num">${c?eur0(c):"–"}</b></span><span>Gesamt <b class="num">${eur0(a+(c||0))}</b></span></span>`;
+  const hud={ mama: mk?[eur0(mk.value),pl(mk),mini(mk.value,mk.cash)]:["–","noch leer",""],
+    daniel: gateRemembered()&&dk?[eur0(dk.value),pl(dk),mini(dk.value,dk.cash)]:[locked?"🔒":"–","Beträge erst nach dem Öffnen",""],
+    family: [eur0(fam),"beide Depots zusammen",mini(fam,fc)] };
+  const zone=p=>{ const z=Z[p]; return `<button type="button" class="pz" data-p="${p}" style="left:${z.x0*100}%;width:${(z.x1-z.x0)*100}%" aria-label="${PROFILE_LABEL[p]} auswählen"></button>`; };
+  const bub=p=>{ const z=Z[p]; return `<div class="pb" data-p="${p}" style="left:${z.bx*100}%;width:${z.bw*100}%"><span class="pb-n">${PROFILE_LABEL[p]}</span><span class="pb-v num">${hud[p][0]}</span><span class="pb-s">${hud[p][1]}</span>${hud[p][2]}</div>`; };
+  v.innerHTML=`<section class="pano" aria-label="Depot wählen"><img class="pano-img" src="${S.avatars.stage}" alt="" draggable="false">${ORDER.map(p=>`<div class="pdim" data-p="${p}" style="left:${Z[p].x0*100}%;width:${(Z[p].x1-Z[p].x0)*100}%"></div>`).join("")}${ORDER.map(bub).join("")}${ORDER.map(zone).join("")}</section>
+  <div class="csel-go"><button type="button" class="btn primary" id="cs-go"></button></div>`;
+  const go=document.getElementById("cs-go");
+  const layout=()=>{ v.querySelectorAll("[data-p]").forEach(el=>el.classList.toggle("sel",el.dataset.p===S.pickSel));
+    v.querySelector(".pano").classList.toggle("has-sel",!!S.pickSel);
+    go.disabled=!S.pickSel; go.textContent=S.pickSel?`${S.pickSel==="family"?"Familien-Depot":"Depot von "+PROFILE_LABEL[S.pickSel]} öffnen ▶`:"Wähle einen Charakter"; };
+  v.querySelectorAll(".pz,.pb").forEach(el=>{ el.onclick=()=>{ const p=el.dataset.p; if(S.pickSel===p) return switchProfile(p); S.pickSel=p; layout(); };
+    el.ondblclick=()=>switchProfile(el.dataset.p);
+    el.onmouseenter=()=>v.querySelectorAll(`[data-p="${el.dataset.p}"]`).forEach(x=>x.classList.add("hov"));
+    el.onmouseleave=()=>v.querySelectorAll(".hov").forEach(x=>x.classList.remove("hov")); });
+  go.onclick=()=>S.pickSel&&switchProfile(S.pickSel);
   layout();
 }
 function openGate(then){
@@ -2013,7 +2055,7 @@ async function snapDecrypt(f,key){
 
 /* ---------- Handy-Ansicht (nur lesen) ---------- */
 const SNAP=!/^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname);
-const BUILD="c5c6470067c4";
+const BUILD="75e4cb06e00a";
 // Ist die Seite älter als der Depotstand, einmal mit neuer Adresse laden (umgeht den Zwischenspeicher)
 function snapCheckBuild(obj){
   if(!obj||!obj.build||BUILD===obj.build||BUILD.indexOf("DEPOT_")>=0)return false;
