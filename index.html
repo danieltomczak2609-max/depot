@@ -716,7 +716,7 @@ tfoot td{font-weight:700;border-top:1px solid var(--line);border-bottom:0}
 .pano-m{background:radial-gradient(120% 60% at 18% 100%,rgba(40,120,60,.16),transparent 60%),radial-gradient(120% 60% at 82% 100%,rgba(150,30,30,.18),transparent 60%),#070506}
 .pm-img{position:absolute;inset:0;background-repeat:no-repeat;background-size:auto 118%;background-position:50% 100%;animation:pmZoom 14s ease-out both,pmFade .9s ease-out both}
 @keyframes pmFade{from{opacity:0}to{opacity:1}}
-.pm-img.own{inset:0 auto auto -4vw;width:108vw;height:162vw;background-size:100% auto;background-position:50% 0;transform-origin:50% 35%;
+.pm-img.own{inset:env(safe-area-inset-top) auto auto -4vw;width:108vw;height:162vw;background-size:100% auto;background-position:50% 0;transform-origin:50% 35%;
   -webkit-mask-image:linear-gradient(180deg,#000 0,#000 86%,transparent 100%);mask-image:linear-gradient(180deg,#000 0,#000 86%,transparent 100%)}
 @keyframes pmZoom{from{transform:scale(1.05)}to{transform:none}}
 .pm-shade{position:absolute;inset:0;pointer-events:none;background:linear-gradient(180deg,rgba(3,4,6,0) 0,rgba(3,4,6,0) 60%,rgba(7,5,6,.5) 78%,rgba(7,5,6,.85) 100%)}
@@ -740,7 +740,9 @@ tfoot td{font-weight:700;border-top:1px solid var(--line);border-bottom:0}
 .pm-go{appearance:none;border:0;width:100%;padding:15px 18px;border-radius:14px;font:inherit;font-size:16px;font-weight:700;letter-spacing:.01em;color:#1a1305;cursor:pointer;
   background:linear-gradient(180deg,#f3d27a,#d4a43c);box-shadow:0 10px 28px rgba(212,164,60,.35),inset 0 1px 0 rgba(255,255,255,.5)}
 .pm-go:active{transform:scale(.985)}.pm-go:disabled{opacity:.5}
-body.pano-full.picking{overflow:hidden}
+body.pano-full.picking{overflow:hidden;background:#070506}
+html:has(body.pano-full.picking){background:#070506}
+.pano-m{height:100lvh;min-height:100%;bottom:auto}
 </style>
 </head>
 <body>
@@ -1751,6 +1753,7 @@ function switchProfile(p){
   if(p==="daniel"&&!gateUnlocked()){ openGate(()=>switchProfile("daniel")); return; }
   S.profile=p; try{ sessionStorage.setItem("depot.profile",p); }catch(e){}
   applyProfile(); document.body.classList.remove("picking");
+  { const tc=document.querySelector('meta[name="theme-color"]'); if(tc) tc.content="#0E141A"; }
   render(); window.scrollTo(0,0);
   if(SNAP&&S.snapKey) snapLive(false);
 }
@@ -1861,6 +1864,7 @@ function renderPano(v,ORDER,mk,dk,fam,fc,locked){
   const go=document.getElementById("cs-go");
   if(mobile&&!S.pickSel) S.pickSel="daniel";
   document.body.classList.add("pano-full");
+  { const tc=document.querySelector('meta[name="theme-color"]'); if(tc) tc.content="#070506"; }
   const layout=()=>{ v.querySelectorAll("[data-p]").forEach(el=>el.classList.toggle("sel",el.dataset.p===S.pickSel));
     const pn=v.querySelector(".pano"); if(pn) pn.classList.toggle("has-sel",!!S.pickSel);
     if(go){ go.disabled=!S.pickSel; } if(go) go.textContent=S.pickSel?`${S.pickSel==="family"?"Familien-Depot":"Depot von "+PROFILE_LABEL[S.pickSel]} öffnen ▶`:"Wähle einen Charakter"; };
@@ -2097,7 +2101,7 @@ async function snapDecrypt(f,key){
 
 /* ---------- Handy-Ansicht (nur lesen) ---------- */
 const SNAP=!/^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname);
-const BUILD="a3bfb74ff2f7";
+const BUILD="537910795172";
 // Ist die Seite älter als der Depotstand, einmal mit neuer Adresse laden (umgeht den Zwischenspeicher)
 function snapCheckBuild(obj){
   if(!obj||!obj.build||BUILD===obj.build||BUILD.indexOf("DEPOT_")>=0)return false;
