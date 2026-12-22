@@ -694,7 +694,8 @@ tfoot td{font-weight:700;border-top:1px solid var(--line);border-bottom:0}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 
 /* Laptop-Charakterauswahl: ein Bühnenbild mit Live-Sprechblasen */
-.pano{position:relative;width:min(100%,calc((100dvh - 200px)*2.1974));aspect-ratio:1859/846;margin:0 auto;border-radius:22px;overflow:hidden;background:#05060a;container-type:inline-size;box-shadow:0 20px 60px rgba(0,0,0,.35)}
+.pano-f{position:fixed;inset:0;z-index:60;background:#030406;overflow:hidden}
+.pano{position:absolute;top:0;left:50%;transform:translateX(-50%);width:max(100vw,calc(100vh * 1672 / 941));aspect-ratio:1672/941;overflow:hidden;background:#030406;container-type:inline-size}
 .pano-img{position:absolute;inset:0;width:100%;height:100%;display:block;user-select:none}
 .pdim{position:absolute;top:0;bottom:0;background:rgba(3,4,8,.55);opacity:0;transition:opacity .35s;pointer-events:none;-webkit-mask-image:linear-gradient(90deg,transparent,#000 9%,#000 91%,transparent);mask-image:linear-gradient(90deg,transparent,#000 9%,#000 91%,transparent)}
 .pano.has-sel .pdim:not(.sel){opacity:1}.pano.has-sel .pdim.hov:not(.sel){opacity:.35}
@@ -711,13 +712,14 @@ tfoot td{font-weight:700;border-top:1px solid var(--line);border-bottom:0}
 .pano.has-sel .pb:not(.sel)>*{opacity:.72}
 /* Handy: Vollbild-Auswahl */
 .pano-m{position:fixed;inset:0;z-index:60;background:#030406;color:#fff;overflow:hidden;display:flex;flex-direction:column;justify-content:space-between}
-.pm-bg{position:absolute;inset:-40px;background-size:cover;background-position:50% 100%;filter:blur(26px) brightness(.42) saturate(1.25)}
+.pm-bg{display:none}
+.pano-m{background:radial-gradient(120% 60% at 18% 100%,rgba(40,120,60,.16),transparent 60%),radial-gradient(120% 60% at 82% 100%,rgba(150,30,30,.18),transparent 60%),#070506}
 .pm-img{position:absolute;inset:0;background-repeat:no-repeat;background-size:auto 118%;background-position:50% 100%;animation:pmZoom 14s ease-out both,pmFade .9s ease-out both}
 @keyframes pmFade{from{opacity:0}to{opacity:1}}
-.pm-img.own{inset:auto 0 auto 0;top:max(0px,calc(100% - 118px - 150vw));height:150vw;background-size:100% auto;background-position:50% 0;transform-origin:50% 35%;
-  -webkit-mask-image:linear-gradient(180deg,transparent 0,#000 6%,#000 84%,transparent 100%);mask-image:linear-gradient(180deg,transparent 0,#000 6%,#000 84%,transparent 100%)}
+.pm-img.own{inset:0 auto auto -4vw;width:108vw;height:162vw;background-size:100% auto;background-position:50% 0;transform-origin:50% 35%;
+  -webkit-mask-image:linear-gradient(180deg,#000 0,#000 86%,transparent 100%);mask-image:linear-gradient(180deg,#000 0,#000 86%,transparent 100%)}
 @keyframes pmZoom{from{transform:scale(1.05)}to{transform:none}}
-.pm-shade{position:absolute;inset:0;pointer-events:none;background:linear-gradient(180deg,rgba(3,4,6,.3) 0,rgba(3,4,6,0) 8%,rgba(3,4,6,0) 66%,rgba(3,4,6,.45) 82%,rgba(3,4,6,.8) 100%)}
+.pm-shade{position:absolute;inset:0;pointer-events:none;background:linear-gradient(180deg,rgba(3,4,6,0) 0,rgba(3,4,6,0) 60%,rgba(7,5,6,.5) 78%,rgba(7,5,6,.85) 100%)}
 .pm-head{position:relative;padding:calc(env(safe-area-inset-top) + 18px) 22px 0;text-align:center;animation:pmIn .7s .1s both}
 .pm-eyebrow{display:block;font-size:10px;letter-spacing:.32em;text-transform:uppercase;color:#e9c46a;font-weight:700}
 .pm-title{margin:6px 0 0;font-size:22px;font-weight:700;letter-spacing:.01em;text-shadow:0 2px 14px rgba(0,0,0,.8)}
@@ -734,6 +736,7 @@ tfoot td{font-weight:700;border-top:1px solid var(--line);border-bottom:0}
 .pmc-s{font-size:10px;color:#9da3ad;text-align:center;line-height:1.3}.pmc-s .pos{color:#3ecf7a}.pmc-s .neg{color:#ff5a5a}
 .pmc.sel{border-color:rgba(233,196,106,.9);box-shadow:0 0 0 1px rgba(233,196,106,.35),0 0 22px rgba(233,196,106,.35),0 8px 24px rgba(0,0,0,.5);transform:translateY(-3px)}
 .pmc.sel .pmc-n{color:#e9c46a}
+.pm-hint{margin:0;text-align:center;font-size:11px;letter-spacing:.04em;color:rgba(233,196,106,.75)}
 .pm-go{appearance:none;border:0;width:100%;padding:15px 18px;border-radius:14px;font:inherit;font-size:16px;font-weight:700;letter-spacing:.01em;color:#1a1305;cursor:pointer;
   background:linear-gradient(180deg,#f3d27a,#d4a43c);box-shadow:0 10px 28px rgba(212,164,60,.35),inset 0 1px 0 rgba(255,255,255,.5)}
 .pm-go:active{transform:scale(.985)}.pm-go:disabled{opacity:.5}
@@ -1852,21 +1855,20 @@ function renderPano(v,ORDER,mk,dk,fam,fc,locked){
     <div class="pm-shade"></div><div></div>
     <div class="pm-foot">
       <div class="pm-cards">${ORDER.map(p=>`<button type="button" class="pmc" data-p="${p}"><span class="pmc-n">${p==="daniel"?'<i class="pmc-crown">♛</i>':""}${PROFILE_LABEL[p]}</span><span class="pmc-v num">${hud[p][0]}</span><span class="pmc-s">${hud[p][1]}</span></button>`).join("")}</div>
-      <button type="button" class="pm-go" id="cs-go"></button>
+      <p class="pm-hint">Antippen zum Auswählen · nochmal tippen zum Öffnen</p>
     </div></section>`;
-  else v.innerHTML=`<section class="pano" aria-label="Depot wählen"><img class="pano-img" src="${S.avatars.stage}" alt="" draggable="false">${ORDER.map(p=>`<div class="pdim" data-p="${p}" style="left:${Z[p].x0*100}%;width:${(Z[p].x1-Z[p].x0)*100}%"></div>`).join("")}${ORDER.map(bub).join("")}${ORDER.map(zone).join("")}</section>
-  <div class="csel-go"><button type="button" class="btn primary" id="cs-go"></button></div>`;
+  else v.innerHTML=`<section class="pano-f" aria-label="Depot wählen"><div class="pano"><img class="pano-img" src="${S.avatars.stage}" alt="" draggable="false">${ORDER.map(p=>`<div class="pdim" data-p="${p}" style="left:${Z[p].x0*100}%;width:${(Z[p].x1-Z[p].x0)*100}%"></div>`).join("")}${ORDER.map(bub).join("")}${ORDER.map(zone).join("")}</div></section>`;
   const go=document.getElementById("cs-go");
   if(mobile&&!S.pickSel) S.pickSel="daniel";
-  document.body.classList.toggle("pano-full",mobile);
+  document.body.classList.add("pano-full");
   const layout=()=>{ v.querySelectorAll("[data-p]").forEach(el=>el.classList.toggle("sel",el.dataset.p===S.pickSel));
     const pn=v.querySelector(".pano"); if(pn) pn.classList.toggle("has-sel",!!S.pickSel);
-    go.disabled=!S.pickSel; go.textContent=S.pickSel?`${S.pickSel==="family"?"Familien-Depot":"Depot von "+PROFILE_LABEL[S.pickSel]} öffnen ▶`:"Wähle einen Charakter"; };
+    if(go){ go.disabled=!S.pickSel; } if(go) go.textContent=S.pickSel?`${S.pickSel==="family"?"Familien-Depot":"Depot von "+PROFILE_LABEL[S.pickSel]} öffnen ▶`:"Wähle einen Charakter"; };
   v.querySelectorAll(".pz,.pb,.pmc").forEach(el=>{ el.onclick=()=>{ const p=el.dataset.p; if(S.pickSel===p) return switchProfile(p); S.pickSel=p; layout(); };
     el.ondblclick=()=>switchProfile(el.dataset.p);
     el.onmouseenter=()=>v.querySelectorAll(`[data-p="${el.dataset.p}"]`).forEach(x=>x.classList.add("hov"));
     el.onmouseleave=()=>v.querySelectorAll(".hov").forEach(x=>x.classList.remove("hov")); });
-  go.onclick=()=>S.pickSel&&switchProfile(S.pickSel);
+  if(go) go.onclick=()=>S.pickSel&&switchProfile(S.pickSel);
   layout();
 }
 function openGate(then){
@@ -2095,7 +2097,7 @@ async function snapDecrypt(f,key){
 
 /* ---------- Handy-Ansicht (nur lesen) ---------- */
 const SNAP=!/^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname);
-const BUILD="648b990dac67";
+const BUILD="a3bfb74ff2f7";
 // Ist die Seite älter als der Depotstand, einmal mit neuer Adresse laden (umgeht den Zwischenspeicher)
 function snapCheckBuild(obj){
   if(!obj||!obj.build||BUILD===obj.build||BUILD.indexOf("DEPOT_")>=0)return false;
