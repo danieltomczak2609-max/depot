@@ -755,7 +755,7 @@ tfoot td{font-weight:700;border-top:1px solid var(--line);border-bottom:0}
 .pm-go:active{transform:scale(.985)}.pm-go:disabled{opacity:.5}
 body.pano-full.picking{overflow:hidden;background:#070506}
 html:has(body.pano-full.picking){background:#070506}
-.pano-m{height:100lvh;min-height:100%;bottom:auto}
+@media (display-mode:standalone){.pano-m{bottom:calc(-1 * env(safe-area-inset-top,0px))}}
 </style>
 </head>
 <body>
@@ -2131,7 +2131,7 @@ async function snapDecrypt(f,key){
 
 /* ---------- Handy-Ansicht (nur lesen) ---------- */
 const SNAP=!/^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname);
-const BUILD="888a144c366c";
+const BUILD="71f952cc9ff9";
 // Ist die Seite älter als der Depotstand, einmal mit neuer Adresse laden (umgeht den Zwischenspeicher)
 function snapCheckBuild(obj){
   if(!obj||!obj.build||BUILD===obj.build||BUILD.indexOf("DEPOT_")>=0)return false;
