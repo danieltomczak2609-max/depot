@@ -756,6 +756,10 @@ tfoot td{font-weight:700;border-top:1px solid var(--line);border-bottom:0}
 body.pano-full.picking{overflow:hidden;background:#070506}
 html:has(body.pano-full.picking){background:#070506}
 @media (display-mode:standalone){.pano-m{bottom:calc(-1 * env(safe-area-inset-top,0px))}}
+html:has(body.pano-full.picking),body.pano-full.picking{height:auto!important;overflow:visible!important}
+body.pano-full.picking .wrap{height:auto!important;min-height:0!important;overflow:visible!important;padding:0!important}
+body.pano-full.picking .top,body.pano-full.picking #foot{visibility:hidden}
+.pano-m{touch-action:manipulation;overscroll-behavior:none}
 </style>
 </head>
 <body>
@@ -2131,7 +2135,7 @@ async function snapDecrypt(f,key){
 
 /* ---------- Handy-Ansicht (nur lesen) ---------- */
 const SNAP=!/^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname);
-const BUILD="71f952cc9ff9";
+const BUILD="458a3fb790f4";
 // Ist die Seite älter als der Depotstand, einmal mit neuer Adresse laden (umgeht den Zwischenspeicher)
 function snapCheckBuild(obj){
   if(!obj||!obj.build||BUILD===obj.build||BUILD.indexOf("DEPOT_")>=0)return false;
