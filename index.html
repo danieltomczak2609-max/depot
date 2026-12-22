@@ -695,9 +695,13 @@ tfoot td{font-weight:700;border-top:1px solid var(--line);border-bottom:0}
 
 /* Laptop-Charakterauswahl: ein Bühnenbild mit Live-Sprechblasen */
 .pano-f{position:fixed;inset:0;z-index:60;background:#050304;overflow:hidden}
-.pano{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:min(100vw,calc(100vh * 1672 / 941));aspect-ratio:1672/941;overflow:hidden;background:#030406;container-type:inline-size}
-.pano-img{-webkit-mask-image:linear-gradient(90deg,transparent 0,#000 2.5%,#000 97.5%,transparent 100%),linear-gradient(180deg,transparent 0,#000 3%,#000 96%,transparent 100%);-webkit-mask-composite:source-in;
-  mask-image:linear-gradient(90deg,transparent 0,#000 2.5%,#000 97.5%,transparent 100%),linear-gradient(180deg,transparent 0,#000 3%,#000 96%,transparent 100%);mask-composite:intersect}
+.pano{position:absolute;top:0;left:0;width:100vw;aspect-ratio:1672/941;overflow:hidden;background:#030406;container-type:inline-size}
+.pext{position:absolute;display:none;background-repeat:no-repeat;pointer-events:none}
+.pext-l,.pext-r{transform:scaleX(-1)}.pext-b{transform:scaleY(-1)}
+.pext::after{content:"";position:absolute;inset:0;pointer-events:none}
+.pext-l::after{background:linear-gradient(270deg,rgba(3,3,4,.65),rgba(3,3,4,.15) 85%,transparent)}
+.pext-r::after{background:linear-gradient(90deg,rgba(3,3,4,.65),rgba(3,3,4,.15) 85%,transparent)}
+.pext-b::after{background:linear-gradient(180deg,rgba(3,3,4,.6),rgba(3,3,4,.2) 80%,rgba(3,3,4,.05))}
 .pano-img{position:absolute;inset:0;width:100%;height:100%;display:block;user-select:none}
 .pdim{position:absolute;top:0;bottom:0;background:rgba(3,4,8,.55);opacity:0;transition:opacity .35s;pointer-events:none;-webkit-mask-image:linear-gradient(90deg,transparent,#000 9%,#000 91%,transparent);mask-image:linear-gradient(90deg,transparent,#000 9%,#000 91%,transparent)}
 .pano.has-sel .pdim:not(.sel){opacity:1}.pano.has-sel .pdim.hov:not(.sel){opacity:.35}
@@ -1862,7 +1866,7 @@ function renderPano(v,ORDER,mk,dk,fam,fc,locked){
       <div class="pm-cards">${ORDER.map(p=>`<button type="button" class="pmc" data-p="${p}"><span class="pmc-n">${p==="daniel"?'<i class="pmc-crown">♛</i>':""}${PROFILE_LABEL[p]}</span><span class="pmc-v num">${hud[p][0]}</span><span class="pmc-s">${hud[p][1]}</span></button>`).join("")}</div>
       <p class="pm-hint">Antippen zum Auswählen · nochmal tippen zum Öffnen</p>
     </div></section>`;
-  else v.innerHTML=`<section class="pano-f" aria-label="Depot wählen"><div class="pano"><img class="pano-img" src="${S.avatars.stage}" alt="" draggable="false">${ORDER.map(p=>`<div class="pdim" data-p="${p}" style="left:${Z[p].x0*100}%;width:${(Z[p].x1-Z[p].x0)*100}%"></div>`).join("")}${ORDER.map(bub).join("")}${ORDER.map(zone).join("")}</div></section>`;
+  else v.innerHTML=`<section class="pano-f" aria-label="Depot wählen"><div class="pext pext-l"></div><div class="pext pext-r"></div><div class="pext pext-b"></div><div class="pano"><img class="pano-img" src="${S.avatars.stage}" alt="" draggable="false">${ORDER.map(p=>`<div class="pdim" data-p="${p}" style="left:${Z[p].x0*100}%;width:${(Z[p].x1-Z[p].x0)*100}%"></div>`).join("")}${ORDER.map(bub).join("")}${ORDER.map(zone).join("")}</div></section>`;
   const go=document.getElementById("cs-go");
   if(mobile&&!S.pickSel) S.pickSel="daniel";
   document.body.classList.add("pano-full");
@@ -1876,7 +1880,23 @@ function renderPano(v,ORDER,mk,dk,fam,fc,locked){
     el.onmouseleave=()=>v.querySelectorAll(".hov").forEach(x=>x.classList.remove("hov")); });
   if(go) go.onclick=()=>S.pickSel&&switchProfile(S.pickSel);
   layout();
+  if(!mobile) fitPano();
 }
+// Bild in voller Größe zeigen; freie Fläche mit gespiegeltem Bildrand füllen (keine schwarzen Ränder, keine Verzerrung)
+function fitPano(){
+  const f=document.querySelector(".pano-f"); if(!f) return;
+  const pn=f.querySelector(".pano"), W=innerWidth, H=innerHeight, R=1672/941, src=S.avatars&&S.avatars.stage;
+  let pw,ph,left,top=0;
+  if(W/H>R){ ph=H; pw=H*R; left=(W-pw)/2; } else { pw=W; ph=W/R; left=0; }
+  Object.assign(pn.style,{left:left+"px",top:top+"px",width:pw+"px",height:ph+"px"});
+  const bl=f.querySelector(".pext-l"), br=f.querySelector(".pext-r"), bb=f.querySelector(".pext-b");
+  const img=`url('${src}')`;
+  Object.assign(bl.style,{display:left>0?"block":"none",left:"0px",top:"0px",width:Math.ceil(left)+"px",height:ph+"px",backgroundImage:img,backgroundSize:`${pw}px ${ph}px`,backgroundPosition:"left top"});
+  Object.assign(br.style,{display:left>0?"block":"none",left:(left+pw-0.5)+"px",top:"0px",width:Math.ceil(left)+1+"px",height:ph+"px",backgroundImage:img,backgroundSize:`${pw}px ${ph}px`,backgroundPosition:"right top"});
+  const rest=H-ph;
+  Object.assign(bb.style,{display:rest>0.5?"block":"none",left:"0px",top:(ph-0.5)+"px",width:W+"px",height:Math.ceil(rest)+1+"px",backgroundImage:img,backgroundSize:`${pw}px ${ph}px`,backgroundPosition:`${left}px bottom`});
+}
+addEventListener("resize",()=>fitPano());
 function openGate(then){
   if(!S.gate){
     const d=showModal(`<header><h3>Daniels Depot</h3><button class="btn ghost small" data-close type="button" aria-label="Schließen">✕</button></header>
@@ -2103,7 +2123,7 @@ async function snapDecrypt(f,key){
 
 /* ---------- Handy-Ansicht (nur lesen) ---------- */
 const SNAP=!/^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname);
-const BUILD="71430edd3e42";
+const BUILD="3185c9b59c0e";
 // Ist die Seite älter als der Depotstand, einmal mit neuer Adresse laden (umgeht den Zwischenspeicher)
 function snapCheckBuild(obj){
   if(!obj||!obj.build||BUILD===obj.build||BUILD.indexOf("DEPOT_")>=0)return false;
