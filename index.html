@@ -755,7 +755,13 @@ tfoot td{font-weight:700;border-top:1px solid var(--line);border-bottom:0}
 .pm-go:active{transform:scale(.985)}.pm-go:disabled{opacity:.5}
 body.pano-full.picking{overflow:hidden;background:#070506}
 html:has(body.pano-full.picking){background:#070506}
-@media (display-mode:standalone){.pano-m{bottom:calc(-1 * env(safe-area-inset-top,0px))}}
+/* Home-Bildschirm-App: iOS zeichnet unterhalb der Layout-Höhe keinen Inhalt. Darum Karten darüber und weicher Übergang in die Hintergrundfarbe */
+@media (display-mode:standalone){
+  .pm-foot{padding-bottom:14px}
+  .pm-img.own{-webkit-mask-image:linear-gradient(180deg,#000 0,#000 90%,transparent 100%);mask-image:linear-gradient(180deg,#000 0,#000 90%,transparent 100%)}
+  .pm-refl-b::after{background:linear-gradient(180deg,rgba(7,5,6,.15) 0,rgba(7,5,6,.5) 40%,rgba(7,5,6,.8) 75%,#070506 100%)}
+  .pm-shade{background:linear-gradient(180deg,rgba(7,5,6,0) 0,rgba(7,5,6,0) 70%,rgba(7,5,6,.5) 88%,#070506 100%)}
+}
 html:has(body.pano-full.picking),body.pano-full.picking{height:auto!important;overflow:visible!important}
 body.pano-full.picking .wrap{height:auto!important;min-height:0!important;overflow:visible!important;padding:0!important}
 body.pano-full.picking .top,body.pano-full.picking #foot{visibility:hidden}
@@ -2135,7 +2141,7 @@ async function snapDecrypt(f,key){
 
 /* ---------- Handy-Ansicht (nur lesen) ---------- */
 const SNAP=!/^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname);
-const BUILD="458a3fb790f4";
+const BUILD="e56a3e2eda88";
 // Ist die Seite älter als der Depotstand, einmal mit neuer Adresse laden (umgeht den Zwischenspeicher)
 function snapCheckBuild(obj){
   if(!obj||!obj.build||BUILD===obj.build||BUILD.indexOf("DEPOT_")>=0)return false;
