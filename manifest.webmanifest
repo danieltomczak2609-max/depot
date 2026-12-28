@@ -1,6 +1,6 @@
 {
- "name": "Depot-Cockpit",
- "short_name": "Depot",
+ "name": "Portfolio-Tracker",
+ "short_name": "Portfolio",
  "start_url": "./",
  "scope": "./",
  "display": "standalone",
